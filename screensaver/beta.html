@@ -312,6 +312,121 @@
 				flex-basis: 64px;
 			}
 		}
+
+
+        /* =============================================
+           WINTERSE SPOTIFY OVERLAY - FROSTED GLASS
+        ============================================= */
+        #spotify-overlay {
+            right: 30px;
+            bottom: 30px;
+            width: min(410px, calc(100vw - 36px));
+            min-height: 126px;
+            gap: 15px;
+            padding: 15px 16px;
+            color: #fff;
+            background: linear-gradient(135deg, rgba(226, 242, 255, .20), rgba(13, 35, 58, .72));
+            border: 1px solid rgba(226, 244, 255, .42);
+            border-radius: 20px;
+            box-shadow: 0 12px 38px rgba(0, 15, 35, .32),
+                        inset 0 1px 0 rgba(255, 255, 255, .22),
+                        0 0 24px rgba(151, 213, 255, .12);
+            backdrop-filter: blur(18px) saturate(135%);
+            -webkit-backdrop-filter: blur(18px) saturate(135%);
+        }
+
+        #spotify-cover {
+            width: 84px;
+            height: 84px;
+            flex-basis: 84px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, .55);
+            box-shadow: 0 4px 15px rgba(0, 12, 30, .28);
+        }
+
+        #spotify-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #bce8ff;
+            font-family: 'Orbitron', monospace;
+            font-size: 9px;
+            letter-spacing: 1.4px;
+            text-shadow: 0 1px 8px rgba(0, 20, 45, .35);
+        }
+
+        #spotify-track {
+            color: #fff;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            text-shadow: 0 1px 8px rgba(0, 15, 35, .4);
+        }
+
+        #spotify-artist {
+            color: rgba(239, 248, 255, .86);
+            font-size: 12px;
+        }
+
+        #spotify-status {
+            color: #c4e6f8;
+            font-size: 10px;
+        }
+
+        #spotify-controls {
+            gap: 9px;
+        }
+
+        .spotify-control {
+            width: 39px;
+            height: 39px;
+            color: #f5fbff;
+            background: rgba(221, 241, 255, .17);
+            border: 1px solid rgba(231, 246, 255, .34);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15);
+        }
+
+        .spotify-control:hover {
+            color: #12314a;
+            background: #d7f0ff;
+            border-color: #eaf8ff;
+            transform: scale(1.07);
+        }
+
+        #spotify-connect {
+            padding: 8px 13px;
+            color: #12314a;
+            background: linear-gradient(135deg, #e8f7ff, #a9dcf7);
+            border: 1px solid rgba(255, 255, 255, .65);
+            box-shadow: 0 3px 12px rgba(0, 18, 38, .2);
+            font-size: 11px;
+        }
+
+        #spotify-connect:hover {
+            background: linear-gradient(135deg, #fff, #c9edff);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 520px) {
+            #spotify-overlay {
+                right: 12px;
+                bottom: 12px;
+                width: min(360px, calc(100vw - 24px));
+                padding: 12px;
+                gap: 11px;
+            }
+
+            #spotify-cover {
+                width: 68px;
+                height: 68px;
+                flex-basis: 68px;
+            }
+
+            .spotify-control {
+                width: 35px;
+                height: 35px;
+            }
+        }
 	</style>
 </head>
 
