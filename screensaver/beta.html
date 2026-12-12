@@ -565,8 +565,181 @@
 
 		initSpotify();
 
-		// ─────────────────────────────────────────────     // 1. KLOK & DATUM — elke seconde bijwerken     // ─────────────────────────────────────────────     function updateClock() {       const now = new Date();       const pad = n => String(n).padStart(2, '0');        // Tijdformaat: UU:MM:SS       document.getElementById('clock').textContent =         `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;        // Datumformaat: Dag DD-MM-JJJJ       const dagen = ['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'];       document.getElementById('date').textContent =         `${dagen[now.getDay()]} ${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;     }      setInterval(updateClock, 1000);     updateClock(); // Direct uitvoeren zodat er geen 1-seconde vertraging is       // ─────────────────────────────────────────────     // 2. AFBEELDINGEN LIJST (winter-thema)     // ─────────────────────────────────────────────     const images = [       'url("https://images.pexels.com/photos/247408/pexels-photo-247408.jpeg")',       'url("https://i.ibb.co/7yCKxbh/1289a23e-6273-4ac7-9d44-425ba6d7060f.jpg")',       'url("https://www.natuurfotografie.nl/wp-content/uploads/2015/03/gewone-pad-portret-1024.jpg")',       'url("https://tse3.mm.bing.net/th/id/OIP.ZI9SARpVHuFcyx1-4lZwNQHaEK?pid=Api")',       'url("http://wallpapercave.com/wp/X0esssD.jpg")',       'url("https://wallpapercave.com/wp/ECgbC28.jpg")',       'url("https://wallpapercave.com/wp/wp4546329.jpg")',       'url("https://wallpapercave.com/wp/MK9G2hU.jpg")',       'url("https://wallpapercave.com/wp/wp8268640.jpg")',       'url("https://wallpapercave.com/wp/wp4710800.jpg")',       'url("http://3.bp.blogspot.com/-8Z5M9NVXpBs/VCLnC3Sd29I/AAAAAAAAdjI/pFZWWTJwXZE/s1600/Beautiful%2BWinter%2BScenery%2BWallpapers%2B(8).jpg")',       'url("https://asset.gecdesigns.com/img/wallpapers/beautiful-winter-wallpaper-sunrise-in-a-snow-mountain-image-sr17102402-cover.webp")',       'url("https://wallpapercave.com/wp/wp5012579.jpg")',       'url("http://1.bp.blogspot.com/_RAlP3BmEW1Q/TQX5VRh2iGI/AAAAAAAACPQ/HtkI2LrztA0/s1600/The-best-top-winter-desktop-wallpapers-1.jpg")',              'url("https://media.idownloadblog.com/wp-content/uploads/2018/12/snowing-tree-blue-christmas-winter-nature-mountain-imac-27.jpg")'     ];      // ─────────────────────────────────────────────     // 3. ARRAY SCHUDDEN (Fisher-Yates algoritme)     //    Zodat de volgorde elke keer anders is     // ─────────────────────────────────────────────     function shuffleArray(arr) {       for (let i = arr.length - 1; i > 0; i--) {         const j = Math.floor(Math.random() * (i + 1));         [arr[i], arr[j]] = [arr[j], arr[i]];       }     }     shuffleArray(images);      // ─────────────────────────────────────────────     // 4. AFBEELDINGEN PRELOADEN     //    Zodat er geen laadvertraging is bij het wisselen     // ─────────────────────────────────────────────     images.forEach(src => {       const img = new Image();       img.src = src.slice(5, -2); // Verwijder 'url("' en '")'     });      // ─────────────────────────────────────────────     // 5. ACHTERGROND WISSELEN     //    Richting: 1 = vooruit, -1 = achteruit     // ─────────────────────────────────────────────     let currentIndex = 0;     const bg1 = document.getElementById('background1');     const bg2 = document.getElementById('background2');      function changeBackground(direction = 1) {       // Index berekenen met wrap-around       currentIndex = (currentIndex + direction + images.length) % images.length;       const nextImage = images[currentIndex];        // Wissel de actieve laag       if (bg1.classList.contains('active')) {         bg2.style.backgroundImage = nextImage;         bg2.classList.add('active');         bg1.classList.remove('active');       } else {         bg1.style.backgroundImage = nextImage;         bg1.classList.add('active');         bg2.classList.remove('active');       }     }      // Eerste afbeelding direct instellen     bg1.style.backgroundImage = images[0];     bg2.style.backgroundImage = images[1];      // Auto-wisselen elke 90 seconden     let autoSlideTimer = setInterval(() => changeBackground(1), 90000);      // Auto-timer resetten na handmatige navigatie     function manualNavigate(direction) {       clearInterval(autoSlideTimer);       autoSlideTimer = setInterval(() => changeBackground(1), 90000);       changeBackground(direction);        // Kort flash-effect       const flash = document.getElementById('flash');       flash.classList.add('active');       setTimeout(() => flash.classList.remove('active'), 150);     }      // ─────────────────────────────────────────────     // 6. TOETSENBORD NAVIGATIE     //    Spatie / Pijl rechts → volgende afbeelding     //    Pijl links → vorige afbeelding     // ─────────────────────────────────────────────     document.addEventListener('keydown', function(e) {       if (e.code === 'Space') {         e.preventDefault(); // Voorkom scrollen         manualNavigate(1);       } else if (e.code === 'ArrowRight') {         e.preventDefault();         manualNavigate(1);       } else if (e.code === 'ArrowLeft') {         e.preventDefault();         manualNavigate(-1);       }     });      // ─────────────────────────────────────────────     // 7. CURSOR GEDRAG     //    Cursor verdwijnt na 10 seconden inactiviteit     // ─────────────────────────────────────────────     let cursorTimeout;     const exitBtn = document.getElementById('exit');      function showCursor() {       document.body.classList.add('show-cursor');       exitBtn.style.display = 'block';       clearTimeout(cursorTimeout);       cursorTimeout = setTimeout(hideCursor, 10000);     }      function hideCursor() {       document.body.classList.remove('show-cursor');       exitBtn.style.display = 'none';     }      document.addEventListener('mousemove', showCursor);     cursorTimeout = setTimeout(hideCursor, 10000);      // ─────────────────────────────────────────────     // 8. FULLSCREEN FUNCTIONALITEIT     // ─────────────────────────────────────────────     function openFullscreen() {       const el = document.documentElement;       if (el.requestFullscreen)            el.requestFullscreen();       else if (el.mozRequestFullScreen)    el.mozRequestFullScreen();       else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();       else if (el.msRequestFullscreen)     el.msRequestFullscreen();     }      function closeFullscreen() {       if (document.exitFullscreen)            document.exitFullscreen();       else if (document.webkitExitFullscreen) document.webkitExitFullscreen();       else if (document.msExitFullscreen)     document.msExitFullscreen();     }      // ─────────────────────────────────────────────     // 9. MODAL — tonen bij laden, verwerken knoppen     // ─────────────────────────────────────────────     document.addEventListener('DOMContentLoaded', function() {       const modal = document.getElementById('fullscreenModal');       modal.style.display = 'flex';        document.getElementById('yesButton').addEventListener('click', function() {         openFullscreen();         modal.style.display = 'none';       });        document.getElementById('noButton').addEventListener('click', function() {         modal.style.display = 'none';       });     });      // ─────────────────────────────────────────────     // 10. MOBIEL DETECTIE → doorsturen naar mobiele versie     // ─────────────────────────────────────────────     window.addEventListener('load', function() {       if (/Mobi|Android/i.test(navigator.userAgent)) {         window.location.href = 'https://berkay-blog.glitch.me/mobile.html';       }     });   
-	</script>
+		// ─────────────────────────────────────────────
+        // 1. KLOK & DATUM
+        // ─────────────────────────────────────────────
+        function updateClock() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('clock').textContent =
+                `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+            const dagen = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+            document.getElementById('date').textContent =
+                `${dagen[now.getDay()]} ${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ─────────────────────────────────────────────
+        // 2. WINTERAFBEELDINGEN
+        // ─────────────────────────────────────────────
+        const images = [
+            'url("https://images.pexels.com/photos/247408/pexels-photo-247408.jpeg")',
+            'url("https://i.ibb.co/7yCKxbh/1289a23e-6273-4ac7-9d44-425ba6d7060f.jpg")',
+            'url("https://www.natuurfotografie.nl/wp-content/uploads/2015/03/gewone-pad-portret-1024.jpg")',
+            'url("https://tse3.mm.bing.net/th/id/OIP.ZI9SARpVHuFcyx1-4lZwNQHaEK?pid=Api")',
+            'url("http://wallpapercave.com/wp/X0esssD.jpg")',
+            'url("https://wallpapercave.com/wp/ECgbC28.jpg")',
+            'url("https://wallpapercave.com/wp/wp4546329.jpg")',
+            'url("https://wallpapercave.com/wp/MK9G2hU.jpg")',
+            'url("https://wallpapercave.com/wp/wp8268640.jpg")',
+            'url("https://wallpapercave.com/wp/wp4710800.jpg")',
+            'url("http://3.bp.blogspot.com/-8Z5M9NVXpBs/VCLnC3Sd29I/AAAAAAAAdjI/pFZWWTJwXZE/s1600/Beautiful%2BWinter%2BScenery%2BWallpapers%2B(8).jpg")',
+            'url("https://asset.gecdesigns.com/img/wallpapers/beautiful-winter-wallpaper-sunrise-in-a-snow-mountain-image-sr17102402-cover.webp")',
+            'url("https://wallpapercave.com/wp/wp5012579.jpg")',
+            'url("http://1.bp.blogspot.com/_RAlP3BmEW1Q/TQX5VRh2iGI/AAAAAAAACPQ/HtkI2LrztA0/s1600/The-best-top-winter-desktop-wallpapers-1.jpg")',
+            'url("https://media.idownloadblog.com/wp-content/uploads/2018/12/snowing-tree-blue-christmas-winter-nature-mountain-imac-27.jpg")'
+        ];
+
+        // ─────────────────────────────────────────────
+        // 3. AFBEELDINGEN SCHUDDEN
+        // ─────────────────────────────────────────────
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+        shuffleArray(images);
+
+        // ─────────────────────────────────────────────
+        // 4. AFBEELDINGEN PRELOADEN
+        // ─────────────────────────────────────────────
+        images.forEach(src => {
+            const img = new Image();
+            img.src = src.slice(5, -2);
+        });
+
+        // ─────────────────────────────────────────────
+        // 5. ACHTERGROND WISSELEN
+        // ─────────────────────────────────────────────
+        let currentIndex = 0;
+        const bg1 = document.getElementById('background1');
+        const bg2 = document.getElementById('background2');
+
+        function changeBackground(direction = 1) {
+            currentIndex = (currentIndex + direction + images.length) % images.length;
+            const nextImage = images[currentIndex];
+
+            if (bg1.classList.contains('active')) {
+                bg2.style.backgroundImage = nextImage;
+                bg2.classList.add('active');
+                bg1.classList.remove('active');
+            } else {
+                bg1.style.backgroundImage = nextImage;
+                bg1.classList.add('active');
+                bg2.classList.remove('active');
+            }
+        }
+
+        // Eerste achtergrond direct tonen
+        bg1.style.backgroundImage = images[0];
+        bg2.style.backgroundImage = images[1];
+
+        // Automatisch wisselen elke 90 seconden
+        let autoSlideTimer = setInterval(() => changeBackground(1), 90000);
+
+        function manualNavigate(direction) {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => changeBackground(1), 90000);
+            changeBackground(direction);
+
+            const flash = document.getElementById('flash');
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 150);
+        }
+
+        // ─────────────────────────────────────────────
+        // 6. TOETSENBORD NAVIGATIE
+        // ─────────────────────────────────────────────
+        document.addEventListener('keydown', function(e) {
+            // Laat spatie/pijltjes op de Spotify-knoppen gewoon werken
+            if (e.target.closest && e.target.closest('#spotify-overlay button')) return;
+
+            if (e.code === 'Space' || e.code === 'ArrowRight') {
+                e.preventDefault();
+                manualNavigate(1);
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                manualNavigate(-1);
+            }
+        });
+
+        // ─────────────────────────────────────────────
+        // 7. CURSOR GEDRAG
+        // ─────────────────────────────────────────────
+        let cursorTimeout;
+        const exitBtn = document.getElementById('exit');
+
+        function showCursor() {
+            document.body.classList.add('show-cursor');
+            exitBtn.style.display = 'block';
+            clearTimeout(cursorTimeout);
+            cursorTimeout = setTimeout(hideCursor, 10000);
+        }
+
+        function hideCursor() {
+            document.body.classList.remove('show-cursor');
+            exitBtn.style.display = 'none';
+        }
+
+        document.addEventListener('mousemove', showCursor);
+        cursorTimeout = setTimeout(hideCursor, 10000);
+
+        // ─────────────────────────────────────────────
+        // 8. FULLSCREEN FUNCTIONALITEIT
+        // ─────────────────────────────────────────────
+        function openFullscreen() {
+            const el = document.documentElement;
+            if (el.requestFullscreen) el.requestFullscreen();
+            else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            else if (el.msRequestFullscreen) el.msRequestFullscreen();
+        }
+
+        function closeFullscreen() {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            else if (document.msExitFullscreen) document.msExitFullscreen();
+        }
+
+        // ─────────────────────────────────────────────
+        // 9. FULLSCREEN MODAL
+        // ─────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('fullscreenModal');
+            modal.style.display = 'flex';
+
+            document.getElementById('yesButton').addEventListener('click', function() {
+                openFullscreen();
+                modal.style.display = 'none';
+            });
+
+            document.getElementById('noButton').addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+        });
+
+        // ─────────────────────────────────────────────
+        // 10. MOBIEL DOORSTUREN
+        // ─────────────────────────────────────────────
+        window.addEventListener('load', function() {
+            if (/Mobi|Android/i.test(navigator.userAgent)) {
+                window.location.href = 'https://berkay-blog.glitch.me/mobile.html';
+            }
+        });
+</script>
 </body>
 
 </html>
